@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Community Insights | Bumble</title>
+<style>
+  :root {
+    --bumble: #FFC629;
+    --bumble-dark: #E5B024;
+    --bumble-light: #FFF4D4;
+    --black: #000000;
+    --white: #FFFFFF;
+    --gray-bg: #F6F6F6;
+    --gray-100: #EFEFEF;
+    --gray-200: #E0E0E0;
+    --gray-300: #C4C4C4;
+    --gray-400: #9E9E9E;
+    --gray-500: #757575;
+    --gray-600: #545454;
+    --gray-700: #333333;
+    --green: #2E7D32;
+    --green-bg: #E8F5E9;
+    --green-light: #C8E6C9;
+    --amber: #E65100;
+    --amber-bg: #FFF3E0;
+    --red: #D32F2F;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+    background: #1a1a1a;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 20px 0;
+  }
+
+  /* ── Phone Frame ── */
+  .phone-frame {
+    width: 375px;
+    min-height: 812px;
+    background: var(--white);
+    border-radius: 44px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 0 0 3px #333, 0 0 0 6px #1a1a1a, 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  .status-bar {
+    height: 54px;
+    background: var(--white);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 30px 8px;
+    font-size: 15px;
+    font-weight: 600;
+    position: relative;
+    z-index: 50;
+  }
+
+  .status-bar .time { font-weight: 700; }
+  .status-bar .icons { display: flex; gap: 5px; align-items: center; font-size: 13px; }
+
+  .screen { display: none; height: calc(812px - 54px); overflow-y: auto; position: relative; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ── Honeycomb SVG Pattern ── */
+  .honeycomb-bg {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%23000000' stroke-width='1'/%3E%3Cpath d='M28 0L28 34L0 50L0 84L28 100L56 84L56 50L28 34' fill='none' stroke='%23000000' stroke-width='1'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .honeycomb-bg.dark {
+    opacity: 0.06;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%23FFC629' stroke-width='1'/%3E%3Cpath d='M28 0L28 34L0 50L0 84L28 100L56 84L56 50L28 34' fill='none' stroke='%23FFC629' stroke-width='1'/%3E%3C/svg%3E");
+  }
+
+  /* scrollbar hide */
+  .screen::-webkit-scrollbar { display: none; }
+  .screen { -ms-overflow-style: none; scrollbar-width: none; }
+
+  /* ══════════════════════════════════════════
+     SCREEN 1: PASSWORD / LOGIN
+  ══════════════════════════════════════════ */
+  #screen-login {
+    background: var(--black);
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 40px 32px;
+  }
+
+  #screen-login .status-bar-dark {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 54px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 30px 8px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--white);
+  }
+
+  #screen-login .status-bar-dark .time { font-weight: 700; }
+  #screen-login .status-bar-dark .icons { display: flex; gap: 5px; font-size: 13px; }
+
+  .login-bee {
+    width: 80px;
+    height: 80px;
+    background: var(--bumble);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 42px;
+    margin: 0 auto 24px;
+    box-shadow: 0 4px 24px rgba(255,198,41,0.3);
+  }
+
+  .login-title {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--white);
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+  }
+
+  .login-subtitle {
+    font-size: 15px;
+    color: var(--gray-400);
+    margin-bottom: 40px;
+    line-height: 1.5;
+  }
+
+  .login-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray-400);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-align: left;
+    display: block;
+    margin-bottom: 10px;
+  }
+
+  .login-input {
+    width: 100%;
+    padding: 16px 18px;
+    background: #1E1E1E;
+    border: 2px solid #333;
+    border-radius: 14px;
+    color: var(--white);
+    font-size: 17px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+
+  .login-input:focus { border-color: var(--bumble); }
+
+  .login-input::placeholder { color: var(--gray-600); }
+
+  .login-error {
+    color: #FF6B6B;
+    font-size: 13px;
+    min-height: 22px;
+    margin-top: 8px;
+    text-align: left;
+  }
+
+  .login-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--bumble);
+    color: var(--black);
+    border: none;
+    border-radius: 30px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 16px;
+    transition: transform 0.1s, background 0.2s;
+    letter-spacing: -0.2px;
+  }
+
+  .login-btn:active { transform: scale(0.97); background: var(--bumble-dark); }
+
+  .login-footer {
+    margin-top: 32px;
+    font-size: 12px;
+    color: var(--gray-600);
+    line-height: 1.6;
+  }
+
+  /* ══════════════════════════════════════════
+     APP HEADER (shared across inner screens)
+  ══════════════════════════════════════════ */
+  .app-header {
+    background: var(--white);
+    padding: 12px 20px 0;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    border-bottom: 1px solid var(--gray-100);
+  }
+
+  .app-header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .app-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--black);
+    letter-spacing: -0.5px;
+  }
+
+  .app-logo .bee {
+    width: 32px;
+    height: 32px;
+    background: var(--bumble);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .header-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: var(--gray-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background 0.15s;
+  }
+
+  .header-btn:active { background: var(--gray-200); }
+
+  .tab-bar {
+    display: flex;
+    gap: 0;
+  }
+
+  .tab-item {
+    flex: 1;
+    text-align: center;
+    padding: 10px 0 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray-400);
+    cursor: pointer;
+    border: none;
+    background: none;
+    position: relative;
+    transition: color 0.2s;
+    letter-spacing: 0.2px;
+  }
+
+  .tab-item.active { color: var(--black); }
+
+  .tab-item.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 20%;
+    right: 20%;
+    height: 3px;
+    background: var(--bumble);
+    border-radius: 3px 3px 0 0;
+  }
+
+  /* ══════════════════════════════════════════
+     SCREEN 2: HOME / HOW IT WORKS
+  ══════════════════════════════════════════ */
+  .home-content {
+    flex: 1;
+    overflow-y: auto;
+    background: var(--gray-bg);
+    position: relative;
+  }
+
+  .home-content::-webkit-scrollbar { display: none; }
+
+  .home-hero {
+    background: var(--white);
+    padding: 28px 20px;
+    text-align: center;
+    position: relative;
+  }
+
+  .home-hero h1 {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--black);
+    letter-spacing: -0.5px;
+    line-height: 1.25;
+    margin-bottom: 10px;
+  }
+
+  .home-hero p {
+    font-size: 14px;
+    color: var(--gray-500);
+    line-height: 1.6;
+    max-width: 300px;
+    margin: 0 auto;
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 8px;
+    padding: 16px 16px 0;
+  }
+
+  .stat-pill {
+    flex: 1;
+    background: var(--white);
+    border-radius: 16px;
+    padding: 16px 10px;
+    text-align: center;
+  }
+
+  .stat-pill .num {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--black);
+  }
+
+  .stat-pill .label {
+    font-size: 10px;
+    color: var(--gray-400);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 2px;
+  }
+
+  .steps-section {
+    padding: 20px 16px;
+  }
+
+  .steps-section .section-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gray-400);
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    margin-bottom: 12px;
+    padding-left: 4px;
+  }
+
+  .step-card {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 18px 18px;
+    margin-bottom: 8px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .step-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--bumble);
+    color: var(--black);
+    font-weight: 800;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .step-text h3 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--black);
+    margin-bottom: 4px;
+  }
+
+  .step-text p {
+    font-size: 13px;
+    color: var(--gray-500);
+    line-height: 1.55;
+  }
+
+  .info-card {
+    margin: 0 16px 16px;
+    background: var(--bumble-light);
+    border-radius: 16px;
+    padding: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .info-card::before {
+    content: '';
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    width: 60px;
+    height: 60px;
+    background: var(--bumble);
+    opacity: 0.15;
+    border-radius: 50%;
+  }
+
+  .info-card h4 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--black);
+    margin-bottom: 8px;
+  }
+
+  .info-card p {
+    font-size: 12px;
+    color: var(--gray-600);
+    line-height: 1.6;
+  }
+
+  .info-card p + p { margin-top: 8px; }
+
+  .legal-note {
+    padding: 8px 20px 20px;
+    font-size: 10px;
+    color: var(--gray-400);
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  /* ══════════════════════════════════════════
+     SCREEN 3: PROFILE VIEW (Bumble Card)
+  ══════════════════════════════════════════ */
+  .profile-screen-content {
+    flex: 1;
+    overflow-y: auto;
+    background: var(--gray-bg);
+  }
+
+  .profile-screen-content::-webkit-scrollbar { display: none; }
+
+  /* Profile selector pills */
+  .profile-selector {
+    display: flex;
+    gap: 8px;
+    padding: 16px 16px 8px;
+    overflow-x: auto;
+  }
+
+  .profile-selector::-webkit-scrollbar { display: none; }
+
+  .profile-pill {
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 2px solid var(--gray-200);
+    background: var(--white);
+    color: var(--gray-500);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+
+  .profile-pill.active {
+    background: var(--black);
+    color: var(--white);
+    border-color: var(--black);
+  }
+
+  /* Bumble-style profile card */
+  .bumble-card {
+    margin: 8px 16px 16px;
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--white);
+    box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+  }
+
+  .card-photo {
+    width: 100%;
+    height: 340px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card-photo-inner {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 100px;
+  }
+
+  .card-photo-inner.bg-warm { background: linear-gradient(145deg, #FFE0B2 0%, #FFCC80 50%, #FFB74D 100%); }
+  .card-photo-inner.bg-cool { background: linear-gradient(145deg, #B3E5FC 0%, #81D4FA 50%, #4FC3F7 100%); }
+  .card-photo-inner.bg-sage { background: linear-gradient(145deg, #C8E6C9 0%, #A5D6A7 50%, #81C784 100%); }
+
+  .card-photo-dots {
+    position: absolute;
+    top: 12px;
+    left: 20px;
+    right: 20px;
+    display: flex;
+    gap: 4px;
+  }
+
+  .card-photo-dots span {
+    flex: 1;
+    height: 3px;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.4);
+  }
+
+  .card-photo-dots span.active { background: var(--white); }
+
+  .card-photo-gradient {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 120px;
+    background: linear-gradient(transparent, rgba(0,0,0,0.6));
+  }
+
+  .card-photo-info {
+    position: absolute;
+    bottom: 16px;
+    left: 18px;
+    right: 18px;
+    color: var(--white);
+  }
+
+  .card-name {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .card-name .age {
+    font-weight: 400;
+    opacity: 0.9;
+  }
+
+  .card-verified-dot {
+    width: 20px;
+    height: 20px;
+    background: var(--bumble);
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+  }
+
+  .card-detail {
+    font-size: 14px;
+    opacity: 0.85;
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .card-body { padding: 18px; }
+
+  .card-bio {
+    font-size: 14px;
+    color: var(--gray-600);
+    line-height: 1.55;
+    margin-bottom: 18px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--gray-100);
+  }
+
+  .card-badges-section {
+    margin-bottom: 16px;
+  }
+
+  .card-badges-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--gray-400);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .card-badges-label .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  .card-badges-label .dot.green { background: var(--green); }
+  .card-badges-label .dot.amber { background: var(--amber); }
+
+  .insight-badge {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.35;
+  }
+
+  .insight-badge.positive {
+    background: var(--green-bg);
+    color: var(--green);
+  }
+
+  .insight-badge.concern {
+    background: var(--amber-bg);
+    color: var(--amber);
+  }
+
+  .insight-badge .emoji { font-size: 18px; flex-shrink: 0; }
+
+  .insight-badge .text { flex: 1; }
+  .insight-badge .text strong { font-weight: 700; }
+
+  .community-verified-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    background: var(--bumble-light);
+    border-radius: 14px;
+    margin-bottom: 16px;
+  }
+
+  .cv-icon {
+    width: 36px;
+    height: 36px;
+    background: var(--bumble);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .cv-text { font-size: 13px; color: var(--gray-700); font-weight: 600; }
+  .cv-text span { display: block; font-size: 11px; color: var(--gray-400); font-weight: 500; margin-top: 1px; }
+
+  .card-pattern-note {
+    font-size: 11px;
+    color: var(--gray-400);
+    text-align: center;
+    padding: 12px 8px;
+    line-height: 1.5;
+    border-top: 1px solid var(--gray-100);
+    margin-top: 8px;
+  }
+
+  /* Bumble action buttons */
+  .card-actions {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    padding: 0 16px 20px;
+  }
+
+  .action-btn {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    cursor: pointer;
+    transition: transform 0.15s;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+
+  .action-btn:active { transform: scale(0.9); }
+  .action-btn.pass { background: var(--white); border: 2px solid var(--gray-200); }
+  .action-btn.like { background: var(--bumble); }
+  .action-btn.super { background: var(--white); border: 2px solid var(--gray-200); }
+
+  /* ══════════════════════════════════════════
+     SCREEN 4: SUBMIT INSIGHT
+  ══════════════════════════════════════════ */
+  .review-content {
+    flex: 1;
+    overflow-y: auto;
+    background: var(--gray-bg);
+    padding: 0 0 100px;
+  }
+
+  .review-content::-webkit-scrollbar { display: none; }
+
+  .review-hero {
+    background: var(--white);
+    padding: 24px 20px;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+
+  .review-hero h2 {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--black);
+    margin-bottom: 6px;
+  }
+
+  .review-hero p {
+    font-size: 13px;
+    color: var(--gray-500);
+    line-height: 1.5;
+  }
+
+  .form-section {
+    background: var(--white);
+    margin-bottom: 8px;
+    padding: 18px 20px;
+  }
+
+  .form-section-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gray-400);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+  }
+
+  .search-input-wrap {
+    position: relative;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 16px;
+    color: var(--gray-300);
+    pointer-events: none;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 14px 14px 14px 42px;
+    border: 2px solid var(--gray-200);
+    border-radius: 14px;
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+    background: var(--gray-bg);
+    transition: border-color 0.2s, background 0.2s;
+    -webkit-appearance: none;
+  }
+
+  .search-input:focus {
+    border-color: var(--bumble);
+    background: var(--white);
+  }
+
+  .search-dropdown {
+    display: none;
+    background: var(--white);
+    border: 2px solid var(--gray-200);
+    border-top: none;
+    border-radius: 0 0 14px 14px;
+    overflow: hidden;
+  }
+
+  .search-dropdown.show { display: block; }
+
+  .search-dropdown-item {
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .search-dropdown-item:active { background: var(--gray-bg); }
+
+  .search-dropdown-item .sdi-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .search-dropdown-item .sdi-name { font-size: 15px; font-weight: 600; color: var(--black); }
+  .search-dropdown-item .sdi-detail { font-size: 12px; color: var(--gray-400); margin-top: 1px; }
+
+  .selected-person {
+    display: none;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--bumble-light);
+    border-radius: 14px;
+    margin-top: 10px;
+  }
+
+  .selected-person.show { display: flex; }
+
+  .selected-person .sp-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .selected-person .sp-name { font-size: 14px; font-weight: 600; color: var(--black); }
+  .selected-person .sp-detail { font-size: 12px; color: var(--gray-500); }
+
+  .sp-remove {
+    margin-left: auto;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(0,0,0,0.08);
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gray-500);
+  }
+
+  /* Category chips */
+  .cat-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--black);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .cat-label.green-label { color: var(--green); }
+  .cat-label.amber-label { color: var(--amber); }
+
+  .chip-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .chip {
+    padding: 10px 16px;
+    border-radius: 24px;
+    font-size: 13px;
+    font-weight: 500;
+    border: 2px solid var(--gray-200);
+    background: var(--white);
+    color: var(--gray-600);
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .chip:active { transform: scale(0.96); }
+
+  .chip.selected.green-chip {
+    border-color: var(--green);
+    background: var(--green-bg);
+    color: var(--green);
+  }
+
+  .chip.selected.amber-chip {
+    border-color: var(--amber);
+    background: var(--amber-bg);
+    color: var(--amber);
+  }
+
+  .context-textarea {
+    width: 100%;
+    padding: 14px;
+    border: 2px solid var(--gray-200);
+    border-radius: 14px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    resize: none;
+    height: 90px;
+    background: var(--gray-bg);
+    transition: border-color 0.2s, background 0.2s;
+    -webkit-appearance: none;
+  }
+
+  .context-textarea:focus {
+    border-color: var(--bumble);
+    background: var(--white);
+  }
+
+  .anon-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 20px;
+    background: var(--white);
+    margin-bottom: 8px;
+  }
+
+  .anon-banner .lock { font-size: 20px; flex-shrink: 0; }
+
+  .anon-banner p {
+    font-size: 12px;
+    color: var(--gray-500);
+    line-height: 1.5;
+  }
+
+  .submit-bar {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 375px;
+    padding: 12px 20px calc(12px + env(safe-area-inset-bottom, 0px));
+    background: var(--white);
+    border-top: 1px solid var(--gray-100);
+    z-index: 50;
+  }
+
+  .submit-button {
+    width: 100%;
+    padding: 16px;
+    background: var(--bumble);
+    color: var(--black);
+    border: none;
+    border-radius: 30px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.2s;
+  }
+
+  .submit-button:active { transform: scale(0.97); }
+  .submit-button:disabled { opacity: 0.35; }
+
+  /* ══════════════════════════════════════════
+     TOAST
+  ══════════════════════════════════════════ */
+  .app-toast {
+    position: fixed;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-120px);
+    background: var(--black);
+    color: var(--white);
+    padding: 14px 22px;
+    border-radius: 30px;
+    font-size: 14px;
+    font-weight: 600;
+    z-index: 200;
+    transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    white-space: nowrap;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  }
+
+  .app-toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ══════════════════════════════════════════
+     HOME INDICATOR
+  ══════════════════════════════════════════ */
+  .home-indicator {
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .home-indicator span {
+    width: 134px;
+    height: 5px;
+    background: var(--gray-300);
+    border-radius: 5px;
+  }
+</style>
+</head>
+<body>
+
+<div class="phone-frame">
+  <!-- iOS Status Bar (white bg screens) -->
+  <div class="status-bar" id="status-bar-light">
+    <div class="time">9:41</div>
+    <div class="icons">
+      <svg width="17" height="12" viewBox="0 0 17 12"><rect x="0" y="3" width="3" height="9" rx="1" fill="#000"/><rect x="4.5" y="2" width="3" height="10" rx="1" fill="#000"/><rect x="9" y="0.5" width="3" height="11.5" rx="1" fill="#000"/><rect x="13.5" y="0" width="3" height="12" rx="1" fill="#000"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 3.6C9.8 3.6 11.4 4.3 12.6 5.4L14.1 3.9C12.5 2.3 10.4 1.3 8 1.3C5.6 1.3 3.5 2.3 1.9 3.9L3.4 5.4C4.6 4.3 6.2 3.6 8 3.6Z" fill="#000"/><path d="M8 6.8C9.1 6.8 10.1 7.2 10.9 7.9L8 10.8L5.1 7.9C5.9 7.2 6.9 6.8 8 6.8Z" fill="#000"/></svg>
+      <svg width="27" height="12" viewBox="0 0 27 12"><rect x="0" y="1" width="22" height="10" rx="2" stroke="#000" stroke-width="1" fill="none"/><rect x="23" y="4" width="2" height="4" rx="1" fill="#000"/><rect x="1.5" y="2.5" width="17" height="7" rx="1" fill="#000"/></svg>
+    </div>
+  </div>
+
+  <!-- ═══════ SCREEN: LOGIN ═══════ -->
+  <div class="screen active" id="screen-login">
+    <div class="honeycomb-bg dark"></div>
+    <div class="status-bar-dark">
+      <div class="time">9:41</div>
+      <div class="icons">
+        <svg width="17" height="12" viewBox="0 0 17 12"><rect x="0" y="3" width="3" height="9" rx="1" fill="#fff"/><rect x="4.5" y="2" width="3" height="10" rx="1" fill="#fff"/><rect x="9" y="0.5" width="3" height="11.5" rx="1" fill="#fff"/><rect x="13.5" y="0" width="3" height="12" rx="1" fill="#fff"/></svg>
+        <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 3.6C9.8 3.6 11.4 4.3 12.6 5.4L14.1 3.9C12.5 2.3 10.4 1.3 8 1.3C5.6 1.3 3.5 2.3 1.9 3.9L3.4 5.4C4.6 4.3 6.2 3.6 8 3.6Z" fill="#fff"/><path d="M8 6.8C9.1 6.8 10.1 7.2 10.9 7.9L8 10.8L5.1 7.9C5.9 7.2 6.9 6.8 8 6.8Z" fill="#fff"/></svg>
+        <svg width="27" height="12" viewBox="0 0 27 12"><rect x="0" y="1" width="22" height="10" rx="2" stroke="#fff" stroke-width="1" fill="none"/><rect x="23" y="4" width="2" height="4" rx="1" fill="#fff"/><rect x="1.5" y="2.5" width="17" height="7" rx="1" fill="#fff"/></svg>
+      </div>
+    </div>
+
+    <div style="position:relative;z-index:1;width:100%;">
+      <div class="login-bee">&#x1F41D;</div>
+      <div class="login-title">Community Insights</div>
+      <div class="login-subtitle">Helping our community thrive.<br>Members only access.</div>
+
+      <form id="login-form" style="text-align:left;">
+        <label class="login-label">Access Password</label>
+        <input type="password" class="login-input" id="pw-input" placeholder="Enter password" autocomplete="off">
+        <div class="login-error" id="pw-error"></div>
+        <button type="submit" class="login-btn">Continue</button>
+      </form>
+
+      <div class="login-footer">
+        By continuing, you agree to help build a safer,<br>more transparent dating community.
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ SCREEN: HOME ═══════ -->
+  <div class="screen" id="screen-home">
+    <div class="app-header">
+      <div class="app-header-top">
+        <div class="app-logo">
+          <div class="bee">&#x1F41D;</div>
+          Community Insights
+        </div>
+        <div class="header-actions">
+          <button class="header-btn" id="logout-btn" title="Log out">&#x2190;</button>
+        </div>
+      </div>
+      <div class="tab-bar">
+        <button class="tab-item active" data-tab="home">Home</button>
+        <button class="tab-item" data-tab="profiles">Profiles</button>
+        <button class="tab-item" data-tab="review">Share</button>
+      </div>
+    </div>
+
+    <div class="home-content" id="tab-home">
+      <div class="home-hero">
+        <div class="honeycomb-bg"></div>
+        <div style="position:relative;z-index:1;">
+          <h1>Helping our<br>community thrive</h1>
+          <p>Celebrate great connections and help everyone date with more confidence.</p>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-pill">
+          <div class="num">1,247</div>
+          <div class="label">Positive insights</div>
+        </div>
+        <div class="stat-pill">
+          <div class="num">312</div>
+          <div class="label">Verified</div>
+        </div>
+        <div class="stat-pill">
+          <div class="num">89</div>
+          <div class="label">Patterns</div>
+        </div>
+      </div>
+
+      <div class="steps-section">
+        <div class="section-title">How it works</div>
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <div class="step-text">
+            <h3>Share your experience</h3>
+            <p>After a date, share anonymous insights. Highlight what made it great or note what felt off.</p>
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <div class="step-text">
+            <h3>Positivity shines first</h3>
+            <p>Great communicators, respectful partners, and honest daters get recognized immediately.</p>
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <div class="step-text">
+            <h3>Patterns surface safely</h3>
+            <p>Concerns stay private unless 3+ members independently share the same experience.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <h4>&#x1F49B; Built for our community</h4>
+        <p>Positive insights display right away so great people stand out. We celebrate good behavior first.</p>
+        <p>Concerns remain private until 3+ members share the same specific experience &mdash; preventing one-off negativity while surfacing real patterns.</p>
+      </div>
+
+      <div class="legal-note">
+        Community-contributed insights. Patterns shown only when 3+ members share similar experiences.
+      </div>
+
+      <div class="home-indicator"><span></span></div>
+    </div>
+  </div>
+
+  <!-- ═══════ SCREEN: PROFILES ═══════ -->
+  <div class="screen" id="screen-profiles">
+    <div class="app-header">
+      <div class="app-header-top">
+        <div class="app-logo">
+          <div class="bee">&#x1F41D;</div>
+          Community Insights
+        </div>
+        <div class="header-actions">
+          <button class="header-btn" id="logout-btn2" title="Log out">&#x2190;</button>
+        </div>
+      </div>
+      <div class="tab-bar">
+        <button class="tab-item" data-tab="home">Home</button>
+        <button class="tab-item active" data-tab="profiles">Profiles</button>
+        <button class="tab-item" data-tab="review">Share</button>
+      </div>
+    </div>
+
+    <div class="profile-screen-content">
+      <div class="profile-selector" id="profile-selector"></div>
+      <div id="profile-card-container"></div>
+      <div class="card-actions" id="card-actions">
+        <button class="action-btn pass">&#x2717;</button>
+        <button class="action-btn super">&#x2B50;</button>
+        <button class="action-btn like">&#x2764;&#xFE0F;</button>
+      </div>
+      <div class="home-indicator"><span></span></div>
+    </div>
+  </div>
+
+  <!-- ═══════ SCREEN: SHARE INSIGHT ═══════ -->
+  <div class="screen" id="screen-review">
+    <div class="app-header">
+      <div class="app-header-top">
+        <div class="app-logo">
+          <div class="bee">&#x1F41D;</div>
+          Community Insights
+        </div>
+        <div class="header-actions">
+          <button class="header-btn" id="logout-btn3" title="Log out">&#x2190;</button>
+        </div>
+      </div>
+      <div class="tab-bar">
+        <button class="tab-item" data-tab="home">Home</button>
+        <button class="tab-item" data-tab="profiles">Profiles</button>
+        <button class="tab-item active" data-tab="review">Share</button>
+      </div>
+    </div>
+
+    <div class="review-content">
+      <div class="review-hero">
+        <h2>Share an Insight</h2>
+        <p>Help the community by sharing your experience. Your identity is always protected.</p>
+      </div>
+
+      <!-- Search -->
+      <div class="form-section">
+        <div class="form-section-label">Find your connection</div>
+        <div class="search-input-wrap">
+          <span class="search-icon">&#x1F50D;</span>
+          <input type="text" class="search-input" id="match-search" placeholder="Search by name or phone..." autocomplete="off">
+        </div>
+        <div class="search-dropdown" id="search-dropdown"></div>
+        <div class="selected-person" id="selected-person">
+          <div class="sp-avatar" id="sp-avatar"></div>
+          <div>
+            <div class="sp-name" id="sp-name"></div>
+            <div class="sp-detail" id="sp-detail"></div>
+          </div>
+          <button type="button" class="sp-remove" id="sp-remove">&#x2715;</button>
+        </div>
+      </div>
+
+      <!-- Categories -->
+      <div class="form-section">
+        <div class="form-section-label">Select what applies</div>
+
+        <div class="cat-label green-label">&#x1F49A; Positive experiences</div>
+        <div class="chip-grid" id="green-chips"></div>
+
+        <div class="cat-label amber-label">&#x26A0;&#xFE0F; Concerns</div>
+        <div class="chip-grid" id="amber-chips"></div>
+      </div>
+
+      <!-- Context -->
+      <div class="form-section">
+        <div class="form-section-label">Additional context (optional)</div>
+        <textarea class="context-textarea" id="review-context" placeholder="Share any details you'd like the community to know..."></textarea>
+      </div>
+
+      <!-- Anonymous note -->
+      <div class="anon-banner">
+        <span class="lock">&#x1F512;</span>
+        <p>Your insight is submitted anonymously. Your identity is never shared.</p>
+      </div>
+
+      <div class="legal-note" style="padding-bottom:80px;">
+        Community-contributed insights. Patterns shown only when 3+ members share similar experiences.
+      </div>
+    </div>
+
+    <div class="submit-bar">
+      <button class="submit-button" id="submit-btn" disabled>Submit Anonymously</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="app-toast" id="app-toast"></div>
+
+<script>
+// ── Data ──
+const GREEN_FLAGS = [
+  'Excellent communicator',
+  'Respectful of boundaries',
+  'Profile accurate & honest',
+  'Made me feel safe',
+  'Great date experience',
+  'Financially transparent'
+];
+
+const CONCERNS = [
+  'Ghosted after date/intimacy',
+  'Pressured for intimacy',
+  'Disrespectful communication',
+  'Deceptive profile (photos/info)',
+  'Concerning financial behavior',
+  'Made me feel unsafe'
+];
+
+const PROFILES = [
+  {
+    id: 1,
+    name: 'Marcus',
+    fullName: 'Marcus Johnson',
+    age: 32,
+    location: 'Brooklyn, NY',
+    bio: 'Dog dad. Brunch enthusiast. Looking for someone to explore the city with. I believe in honest conversations and showing up as my authentic self.',
+    emoji: '\u{1F468}\u{1F3FE}',
+    bgClass: 'bg-warm',
+    phone: '(555) 234-5678',
+    greenFlags: [
+      { label: 'Excellent communicator', count: 12 },
+      { label: 'Made me feel safe', count: 8 },
+      { label: 'Respectful of boundaries', count: 7 },
+      { label: 'Great date experience', count: 9 },
+      { label: 'Profile accurate & honest', count: 6 }
+    ],
+    concerns: [],
+    verified: true
+  },
+  {
+    id: 2,
+    name: 'Daniel',
+    fullName: 'Daniel Kim',
+    age: 29,
+    location: 'San Francisco, CA',
+    bio: 'Product designer by day, amateur chef by night. Love hiking in Marin and trying new restaurants. Let\'s grab coffee first.',
+    emoji: '\u{1F468}\u{1F3FB}',
+    bgClass: 'bg-cool',
+    phone: '(555) 876-5432',
+    greenFlags: [
+      { label: 'Profile accurate & honest', count: 6 },
+      { label: 'Financially transparent', count: 5 },
+      { label: 'Respectful of boundaries', count: 4 }
+    ],
+    concerns: [],
+    verified: true
+  },
+  {
+    id: 3,
+    name: 'Tyler',
+    fullName: 'Tyler Reed',
+    age: 35,
+    location: 'Austin, TX',
+    bio: 'Tech startup life. Gym, live music, and weekend road trips. Looking for something real.',
+    emoji: '\u{1F468}\u{1F3FC}',
+    bgClass: 'bg-sage',
+    phone: '(555) 111-2222',
+    greenFlags: [
+      { label: 'Great date experience', count: 2 }
+    ],
+    concerns: [
+      { label: 'Ghosted after date/intimacy', count: 4 },
+      { label: 'Deceptive profile (photos/info)', count: 3 }
+    ],
+    verified: false
+  }
+];
+
+let currentProfileIdx = 0;
+let selectedProfile = null;
+
+// ── Screens ──
+const screens = ['screen-login', 'screen-home', 'screen-profiles', 'screen-review'];
+
+function showScreen(id) {
+  const statusLight = document.getElementById('status-bar-light');
+  statusLight.style.display = id === 'screen-login' ? 'none' : 'flex';
+
+  screens.forEach(s => document.getElementById(s).classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ── Password ──
+document.getElementById('login-form').addEventListener('submit', function(e) {
+  e.preventDefault();
+  if (document.getElementById('pw-input').value === 'BmblSfty2026!xW#9') {
+    showScreen('screen-home');
+    initApp();
+  } else {
+    document.getElementById('pw-error').textContent = 'Incorrect password. Try again.';
+    document.getElementById('pw-input').value = '';
+    document.getElementById('pw-input').focus();
+  }
+});
+
+// ── Logout ──
+['logout-btn', 'logout-btn2', 'logout-btn3'].forEach(id => {
+  document.getElementById(id).addEventListener('click', function() {
+    showScreen('screen-login');
+    document.getElementById('pw-input').value = '';
+    document.getElementById('pw-error').textContent = '';
+  });
+});
+
+// ── Tabs ──
+document.querySelectorAll('.tab-item').forEach(tab => {
+  tab.addEventListener('click', function() {
+    const target = this.dataset.tab;
+    const screenMap = { home: 'screen-home', profiles: 'screen-profiles', review: 'screen-review' };
+    showScreen(screenMap[target]);
+  });
+});
+
+// ── Init ──
+function initApp() {
+  renderProfileSelector();
+  renderProfileCard(0);
+  renderChips();
+}
+
+// ── Profile Selector ──
+function renderProfileSelector() {
+  const sel = document.getElementById('profile-selector');
+  sel.innerHTML = PROFILES.map((p, i) =>
+    `<button class="profile-pill ${i === 0 ? 'active' : ''}" data-idx="${i}">${p.name}, ${p.age}</button>`
+  ).join('');
+
+  sel.querySelectorAll('.profile-pill').forEach(pill => {
+    pill.addEventListener('click', function() {
+      const idx = parseInt(this.dataset.idx);
+      sel.querySelectorAll('.profile-pill').forEach(p => p.classList.remove('active'));
+      this.classList.add('active');
+      renderProfileCard(idx);
+    });
+  });
+}
+
+// ── Profile Card ──
+function renderProfileCard(idx) {
+  currentProfileIdx = idx;
+  const p = PROFILES[idx];
+  const container = document.getElementById('profile-card-container');
+
+  const totalPositive = p.greenFlags.reduce((s, f) => s + f.count, 0);
+  const visibleConcerns = p.concerns.filter(c => c.count >= 3);
+
+  let verifiedHTML = '';
+  if (p.verified) {
+    verifiedHTML = `
+      <div class="community-verified-bar">
+        <div class="cv-icon">&#x2705;</div>
+        <div class="cv-text">
+          Community Verified
+          <span>${totalPositive}+ positive insights from the community</span>
+        </div>
+      </div>`;
+  }
+
+  let greenHTML = p.greenFlags.map(f =>
+    `<div class="insight-badge positive">
+      <span class="emoji">&#x2728;</span>
+      <div class="text"><strong>${f.label}</strong><br>${f.count} members agree</div>
+    </div>`
+  ).join('');
+
+  let concernHTML = '';
+  if (visibleConcerns.length > 0) {
+    concernHTML = `
+      <div class="card-badges-section">
+        <div class="card-badges-label"><span class="dot amber"></span> Community patterns</div>
+        ${visibleConcerns.map(c =>
+          `<div class="insight-badge concern">
+            <span class="emoji">&#x26A0;&#xFE0F;</span>
+            <div class="text"><strong>${c.count} members noted</strong><br>${c.label}</div>
+          </div>`
+        ).join('')}
+      </div>`;
+  }
+
+  container.innerHTML = `
+    <div class="bumble-card">
+      <div class="card-photo">
+        <div class="card-photo-inner ${p.bgClass}">${p.emoji}</div>
+        <div class="card-photo-dots">
+          <span class="active"></span><span></span><span></span>
+        </div>
+        <div class="card-photo-gradient"></div>
+        <div class="card-photo-info">
+          <div class="card-name">
+            ${p.name}, <span class="age">${p.age}</span>
+            ${p.verified ? '<span class="card-verified-dot">&#x2713;</span>' : ''}
+          </div>
+          <div class="card-detail">&#x1F4CD; ${p.location}</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-bio">${p.bio}</div>
+
+        ${verifiedHTML}
+
+        <div class="card-badges-section">
+          <div class="card-badges-label"><span class="dot green"></span> Community insights</div>
+          ${greenHTML || '<div style="font-size:13px;color:var(--gray-400);padding:8px 0;">No insights yet</div>'}
+        </div>
+
+        ${concernHTML}
+
+        <div class="card-pattern-note">
+          Community-contributed insights. Patterns shown only when 3+ members share similar experiences.
+        </div>
+      </div>
+    </div>`;
+}
+
+// ── Review: Chips ──
+function renderChips() {
+  document.getElementById('green-chips').innerHTML = GREEN_FLAGS.map(f =>
+    `<div class="chip green-chip" data-cat="${f}">${f}</div>`
+  ).join('');
+
+  document.getElementById('amber-chips').innerHTML = CONCERNS.map(f =>
+    `<div class="chip amber-chip" data-cat="${f}">${f}</div>`
+  ).join('');
+
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', function() {
+      this.classList.toggle('selected');
+      updateSubmitState();
+    });
+  });
+}
+
+// ── Review: Search ──
+document.getElementById('match-search').addEventListener('input', function() {
+  const q = this.value.toLowerCase().trim();
+  const dd = document.getElementById('search-dropdown');
+
+  if (q.length < 2) { dd.classList.remove('show'); return; }
+
+  const matches = PROFILES.filter(p =>
+    p.fullName.toLowerCase().includes(q) || p.name.toLowerCase().includes(q) || p.phone.includes(q)
+  );
+
+  if (matches.length === 0) {
+    dd.innerHTML = '<div style="padding:14px;color:var(--gray-400);font-size:14px;">No matches found</div>';
+  } else {
+    dd.innerHTML = matches.map(p =>
+      `<div class="search-dropdown-item" data-id="${p.id}">
+        <div class="sdi-avatar" style="background:var(--bumble-light);">${p.emoji}</div>
+        <div>
+          <div class="sdi-name">${p.fullName}, ${p.age}</div>
+          <div class="sdi-detail">${p.location}</div>
+        </div>
+      </div>`
+    ).join('');
+
+    dd.querySelectorAll('.search-dropdown-item').forEach(item => {
+      item.addEventListener('click', function() {
+        const id = parseInt(this.dataset.id);
+        selectPerson(PROFILES.find(p => p.id === id));
+      });
+    });
+  }
+
+  dd.classList.add('show');
+});
+
+document.getElementById('match-search').addEventListener('blur', function() {
+  setTimeout(() => document.getElementById('search-dropdown').classList.remove('show'), 200);
+});
+
+function selectPerson(profile) {
+  selectedProfile = profile;
+  document.getElementById('match-search').style.display = 'none';
+  document.getElementById('search-dropdown').classList.remove('show');
+
+  document.getElementById('sp-avatar').textContent = profile.emoji;
+  document.getElementById('sp-avatar').style.background = 'var(--bumble-light)';
+  document.getElementById('sp-name').textContent = `${profile.fullName}, ${profile.age}`;
+  document.getElementById('sp-detail').textContent = profile.location;
+  document.getElementById('selected-person').classList.add('show');
+  updateSubmitState();
+}
+
+document.getElementById('sp-remove').addEventListener('click', function() {
+  selectedProfile = null;
+  document.getElementById('selected-person').classList.remove('show');
+  document.getElementById('match-search').style.display = 'block';
+  document.getElementById('match-search').value = '';
+  document.getElementById('match-search').focus();
+  updateSubmitState();
+});
+
+function updateSubmitState() {
+  const hasMatch = selectedProfile !== null;
+  const hasCat = document.querySelectorAll('.chip.selected').length > 0;
+  document.getElementById('submit-btn').disabled = !(hasMatch && hasCat);
+}
+
+// ── Submit ──
+document.getElementById('submit-btn').addEventListener('click', function(e) {
+  e.preventDefault();
+  if (this.disabled) return;
+
+  selectedProfile = null;
+  document.getElementById('selected-person').classList.remove('show');
+  document.getElementById('match-search').style.display = 'block';
+  document.getElementById('match-search').value = '';
+  document.getElementById('review-context').value = '';
+  document.querySelectorAll('.chip.selected').forEach(c => c.classList.remove('selected'));
+  updateSubmitState();
+
+  showToast('&#x2705; Insight submitted anonymously');
+});
+
+function showToast(msg) {
+  const t = document.getElementById('app-toast');
+  t.innerHTML = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── Init login screen ──
+document.getElementById('status-bar-light').style.display = 'none';
+</script>
+
+</body>
+</html>

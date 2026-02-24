@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(open:*)",
+      "Bash(npm install:*)",
+      "Bash(netlify sites:create:*)",
+      "Bash(netlify api:*)",
+      "Bash(netlify link:*)",
+      "Bash(netlify deploy:*)",
+      "WebSearch",
+      "Bash(curl:*)",
+      "Bash(for i in 11 22 32 36 45 54 61 68 75 78 86 94)",
+      "Bash(do echo -n \"men/$i: \")",
+      "Bash(done)",
+      "WebFetch(domain:unsplash.com)",
+      "Bash(python3:*)",
+      "Bash(netlify:*)",
+      "Bash(git config:*)"
+    ]
+  }
+}
